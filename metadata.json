@@ -1,0 +1,5 @@
+{
+  "name": "Minimalist Kanban",
+  "description": "A high-performance, minimalist Kanban board with normalized state architecture.",
+  "requestFramePermissions": []
+}
