@@ -17,7 +17,7 @@ function App() {
         <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-lg tracking-tight cursor-pointer" onClick={() => useStore.getState().setActiveBoard(null)}>
             <Layout className="w-5 h-5" />
-            <span>Minimalist Kanban</span>
+            <span>Collaborative Knowledge Board</span>
           </div>
         </div>
       </header>

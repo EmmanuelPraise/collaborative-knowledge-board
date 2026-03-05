@@ -2,6 +2,8 @@ import React from 'react';
 import { useStore } from '../store';
 import { Column } from './Column';
 import { CreateColumnModal } from './CreateColumnModal';
+import { CreateCardModal } from './CreateCardModal';
+import { EditCardModal } from './EditCardModal';
 import { Button } from './Button';
 import { ArrowLeft, Plus, Settings } from 'lucide-react';
 
@@ -69,6 +71,8 @@ const BoardView: React.FC = () => {
       </div>
 
       <CreateColumnModal />
+      <CreateCardModal />
+      <EditCardModal />
     </div>
   );
 };
