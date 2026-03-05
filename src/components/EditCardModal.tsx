@@ -5,6 +5,7 @@ import { Input } from './Input';
 import { Textarea } from './Textarea';
 import { Button } from './Button';
 import { Trash2 } from 'lucide-react';
+import { ConfirmModal } from './ConfirmModal';
 
 // Simple Markdown Parser
 const MarkdownRenderer: React.FC<{ content: string }> = ({ content }) => {
@@ -39,6 +40,7 @@ export const EditCardModal: React.FC = () => {
   const [tags, setTags] = useState<string[]>([]);
   const [dueDate, setDueDate] = useState('');
   const [isEditingDescription, setIsEditingDescription] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const isOpen = !!cardId;
 
@@ -67,15 +69,15 @@ export const EditCardModal: React.FC = () => {
 
   const handleDelete = () => {
     if (!cardId) return;
-    if (confirm('Are you sure you want to delete this card?')) {
-      deleteCard(cardId);
-      handleClose();
-    }
+    deleteCard(cardId);
+    setShowDeleteConfirm(false);
+    handleClose();
   };
 
   const handleClose = () => {
     setModalOpen('editCard', null);
     setIsEditingDescription(false);
+    setShowDeleteConfirm(false);
   };
 
   const handleAddTag = (e: React.KeyboardEvent) => {
@@ -95,90 +97,102 @@ export const EditCardModal: React.FC = () => {
   if (!card) return null;
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title="Edit Card">
-      <div className="flex flex-col gap-6">
-        <Input
-          label="Card Title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          className="font-semibold text-lg"
-        />
-        
-        <div className="flex flex-col gap-1.5">
-          <div className="flex justify-between items-center">
-            <label className="text-sm font-medium text-black dark:text-white">Description</label>
-            <button 
-              type="button" 
-              onClick={() => setIsEditingDescription(!isEditingDescription)}
-              className="text-xs text-neutral-500 hover:text-black dark:hover:text-white underline"
-            >
-              {isEditingDescription ? 'Preview' : 'Edit'}
-            </button>
-          </div>
-          
-          {isEditingDescription ? (
-            <Textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Add details... (Markdown supported)"
-              rows={6}
-              autoFocus
-            />
-          ) : (
-            <div 
-              className="min-h-25 p-3 border border-transparent hover:border-neutral-200 dark:hover:border-neutral-800 rounded-md cursor-pointer transition-colors"
-              onClick={() => setIsEditingDescription(true)}
-            >
-              {description ? (
-                <MarkdownRenderer content={description} />
-              ) : (
-                <span className="text-neutral-400 italic text-sm">No description provided. Click to add details.</span>
-              )}
-            </div>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-black dark:text-white">Tags</label>
-          <div className="flex flex-wrap gap-2 mb-2">
-            {tags.map(tag => (
-              <span key={tag} className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-neutral-100 dark:bg-neutral-800 text-black dark:text-white border border-neutral-200 dark:border-neutral-700">
-                {tag}
-                <button type="button" onClick={() => removeTag(tag)} className="ml-1 text-neutral-500 hover:text-black dark:hover:text-white">
-                  &times;
-                </button>
-              </span>
-            ))}
-          </div>
+    <>
+      <Modal isOpen={isOpen} onClose={handleClose} title="Edit Card">
+        <div className="flex flex-col gap-6">
           <Input
-            value={tagInput}
-            onChange={(e) => setTagInput(e.target.value)}
-            onKeyDown={handleAddTag}
-            placeholder="Type tag and press Enter"
+            label="Card Title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="font-semibold text-lg"
           />
-        </div>
+          
+          <div className="flex flex-col gap-1.5">
+            <div className="flex justify-between items-center">
+              <label className="text-sm font-medium text-black dark:text-white">Description</label>
+              <button 
+                type="button" 
+                onClick={() => setIsEditingDescription(!isEditingDescription)}
+                className="text-xs text-neutral-500 hover:text-black dark:hover:text-white underline"
+              >
+                {isEditingDescription ? 'Preview' : 'Edit'}
+              </button>
+            </div>
+            
+            {isEditingDescription ? (
+              <Textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Add details... (Markdown supported)"
+                rows={6}
+                autoFocus
+              />
+            ) : (
+              <div 
+                className="min-h-25 p-3 border border-transparent hover:border-neutral-200 dark:hover:border-neutral-800 rounded-md cursor-pointer transition-colors"
+                onClick={() => setIsEditingDescription(true)}
+              >
+                {description ? (
+                  <MarkdownRenderer content={description} />
+                ) : (
+                  <span className="text-neutral-400 italic text-sm">No description provided. Click to add details.</span>
+                )}
+              </div>
+            )}
+          </div>
 
-        <Input
-          type="date"
-          label="Due Date"
-          value={dueDate}
-          onChange={(e) => setDueDate(e.target.value)}
-        />
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-black dark:text-white">Tags</label>
+            <div className="flex flex-wrap gap-2 mb-2">
+              {tags.map(tag => (
+                <span key={tag} className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-neutral-100 dark:bg-neutral-800 text-black dark:text-white border border-neutral-200 dark:border-neutral-700">
+                  {tag}
+                  <button type="button" onClick={() => removeTag(tag)} className="ml-1 text-neutral-500 hover:text-black dark:hover:text-white">
+                    &times;
+                  </button>
+                </span>
+              ))}
+            </div>
+            <Input
+              value={tagInput}
+              onChange={(e) => setTagInput(e.target.value)}
+              onKeyDown={handleAddTag}
+              placeholder="Type tag and press Enter"
+            />
+          </div>
 
-        <div className="flex justify-between items-center mt-4 pt-4 border-t border-neutral-200 dark:border-neutral-800">
-          <Button type="button" variant="danger" onClick={handleDelete} className="px-3">
-            <Trash2 className="w-4 h-4" />
-          </Button>
-          <div className="flex gap-2">
-            <Button type="button" variant="secondary" onClick={handleClose}>
-              Cancel
+          <Input
+            type="date"
+            label="Due Date"
+            value={dueDate}
+            onChange={(e) => setDueDate(e.target.value)}
+          />
+
+          <div className="flex justify-between items-center mt-4 pt-4 border-t border-neutral-200 dark:border-neutral-800">
+            <Button type="button" variant="danger" onClick={() => setShowDeleteConfirm(true)} className="px-3">
+              <Trash2 className="w-4 h-4" />
             </Button>
-            <Button type="button" onClick={handleSave} disabled={!title.trim()}>
-              Save Changes
-            </Button>
+            <div className="flex gap-2">
+              <Button type="button" variant="secondary" onClick={handleClose}>
+                Cancel
+              </Button>
+              <Button type="button" onClick={handleSave} disabled={!title.trim()}>
+                Save Changes
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
-    </Modal>
+      </Modal>
+
+      <ConfirmModal
+        isOpen={showDeleteConfirm}
+        onClose={() => setShowDeleteConfirm(false)}
+        onConfirm={handleDelete}
+        title="Delete Card"
+        message="Are you sure you want to delete this card? This action cannot be undone."
+        confirmText="Delete Card"
+        variant="danger"
+      />
+    </>
   );
 };

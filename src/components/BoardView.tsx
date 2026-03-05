@@ -43,9 +43,18 @@ const BoardView: React.FC = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="secondary" className="hidden sm:flex">
+          <Button 
+            variant="secondary" 
+            className="hidden sm:flex text-red-600 hover:bg-red-50 dark:hover:bg-red-950 border-transparent"
+            onClick={() => {
+              if (confirm('Are you sure you want to delete this board? This action cannot be undone.')) {
+                useStore.getState().deleteBoard(board.id);
+                setActiveBoard(null);
+              }
+            }}
+          >
             <Settings className="w-4 h-4 mr-2" />
-            Settings
+            Delete Board
           </Button>
         </div>
       </div>

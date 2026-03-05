@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useStore } from '../store';
 import { Button } from './Button';
 import { Plus, Trash2, Calendar } from 'lucide-react';
+import { ConfirmModal } from './ConfirmModal';
+import { ID } from '../types';
 
 const BoardList: React.FC = () => {
   const activeWorkspaceId = useStore((state) => state.ui.activeWorkspaceId);
@@ -11,10 +13,19 @@ const BoardList: React.FC = () => {
   const setActiveBoard = useStore((state) => state.setActiveBoard);
   const deleteBoard = useStore((state) => state.deleteBoard);
 
+  const [deleteBoardId, setDeleteBoardId] = useState<ID | null>(null);
+
   if (!activeWorkspaceId) return null;
 
   const workspace = workspaces[activeWorkspaceId];
   const workspaceBoards = workspace.boardIds.map((id) => boards[id]).filter(Boolean);
+
+  const handleDeleteBoard = () => {
+    if (deleteBoardId) {
+      deleteBoard(deleteBoardId);
+      setDeleteBoardId(null);
+    }
+  };
 
   return (
     <div className="p-6 max-w-7xl mx-auto w-full">
@@ -53,9 +64,7 @@ const BoardList: React.FC = () => {
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    if (confirm('Are you sure you want to delete this board?')) {
-                      deleteBoard(board.id);
-                    }
+                    setDeleteBoardId(board.id);
                   }}
                   className="absolute top-6 right-6 p-1.5 text-neutral-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950 rounded-md opacity-0 group-hover:opacity-100 transition-all focus:opacity-100"
                   aria-label="Delete board"
@@ -80,6 +89,16 @@ const BoardList: React.FC = () => {
           ))}
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={!!deleteBoardId}
+        onClose={() => setDeleteBoardId(null)}
+        onConfirm={handleDeleteBoard}
+        title="Delete Board"
+        message="Are you sure you want to delete this board? All columns and cards within it will be permanently removed."
+        confirmText="Delete Board"
+        variant="danger"
+      />
     </div>
   );
 };
